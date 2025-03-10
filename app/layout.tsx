@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "PhotoRoom Image Editor",
+  title: "Pixel Pro",
   description: "A modern interface for the PhotoRoom API",
     generator: 'v0.dev'
 }
