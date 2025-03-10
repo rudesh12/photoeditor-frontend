@@ -328,7 +328,7 @@ export default function PhotoEditor() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold text-center mb-8">PhotoRoom Image Editor</h1>
+      <h1 className="text-3xl font-bold text-center mb-8">PixelPro</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Left column: Editor controls */}
