@@ -157,7 +157,7 @@ export default function PhotoEditor() {
     }))
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/process-image", {
+      const response = await fetch("https://photoeditor-backend.onrender.com/process-image", {
         method: "POST",
         body: formData,
       })
@@ -218,7 +218,7 @@ export default function PhotoEditor() {
     )
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat-cohere", {
+      const response = await fetch("https://photoeditor-backend.onrender.com/chat-cohere", {
         method: "POST",
         body: formData,
       })
