@@ -16,6 +16,42 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Info, ChevronDown, Upload, Sparkles, Scissors } from "lucide-react"
 import { LassoTool } from "@/components/lasso-tool"
 
+// Define types for request history entries
+interface RequestHistoryEntry {
+  timestamp: string
+  removeBackground: boolean
+  backgroundColor: string
+  backgroundPrompt: string
+  width: string
+  height: string
+  enableRelighting: boolean
+  enableExpand: boolean
+  padding: string
+  shadowMode: string
+  textRemovalMode: string
+  hdBackground: string
+  hasLassoSelection: boolean
+}
+
+// Extend Window interface to include our custom property
+declare global {
+  interface Window {
+    requestHistory?: RequestHistoryEntry[]
+  }
+}
+
+// Define type for command objects
+interface Command {
+  action: string;
+  color?: string;
+  prompt?: string;
+  value?: number | string | boolean;
+  mode?: string;
+  width?: number | string;
+  height?: number | string;
+  size?: string;
+}
+
 export default function PhotoEditor() {
   // Form state
   const [file, setFile] = useState<File | null>(null)
@@ -328,52 +364,58 @@ export default function PhotoEditor() {
   }
 
   // Helper function to apply a single command
-  const applyCommand = (command: any) => {
+  const applyCommand = (command: Command) => {
     switch (command.action) {
       case "set_background":
-        if (command.color) setBackgroundColor(command.color)
-        if (command.prompt) setBackgroundPrompt(command.prompt)
-        break
+        if (command.color) setBackgroundColor(command.color);
+        if (command.prompt) setBackgroundPrompt(command.prompt);
+        break;
       case "remove_background":
-        setRemoveBackground(true)
-        break
+        setRemoveBackground(true);
+        break;
       case "set_padding":
-        if (command.value) setPadding(command.value.toString())
-        break
+        if (command.value !== undefined) setPadding(command.value.toString());
+        break;
       case "set_shadow":
-        if (command.mode) setShadowMode(command.mode)
-        break
+        if (command.mode) setShadowMode(command.mode);
+        break;
       case "set_lighting":
-        setEnableRelighting(true)
-        break
+        setEnableRelighting(true);
+        break;
       case "remove_text":
-        if (command.mode) setTextRemovalMode(command.mode)
-        break
+        if (command.mode) setTextRemovalMode(command.mode);
+        break;
       case "expand_image":
-        setEnableExpand(true)
+        setEnableExpand(true);
         // Expand mode requires background removal to be off
-        setRemoveBackground(false)
-        break
+        setRemoveBackground(false);
+        break;
       case "set_dimensions":
       case "set_output_size": // Support both naming conventions
-        if (command.width) setWidth(command.width.toString())
-        if (command.height) setHeight(command.height.toString())
+        if (command.width !== undefined) setWidth(command.width.toString());
+        if (command.height !== undefined) setHeight(command.height.toString());
         // Add support for "size" parameter in format "WIDTHxHEIGHT"
         if (command.size && typeof command.size === "string") {
-          const [sizeWidth, sizeHeight] = command.size.split("x")
-          if (sizeWidth) setWidth(sizeWidth)
-          if (sizeHeight) setHeight(sizeHeight)
+          const [sizeWidth, sizeHeight] = command.size.split("x");
+          if (sizeWidth) setWidth(sizeWidth);
+          if (sizeHeight) setHeight(sizeHeight);
         }
-        break
+        break;
       case "set_hd_background":
-        if (command.value) setHdBackground(command.value)
-        break
+        if (command.value !== undefined) {
+          // Ensure the value is properly converted to string, handling boolean values too
+          const hdValue = typeof command.value === 'boolean' 
+            ? command.value.toString() 
+            : command.value.toString();
+          setHdBackground(hdValue);
+        }
+        break;
       case "toggle_background_remove":
-        setRemoveBackground(!removeBackground)
-        break
+        setRemoveBackground(!removeBackground);
+        break;
       case "use_lasso_tool":
-        setShowLassoTool(true)
-        break
+        setShowLassoTool(true);
+        break;
     }
   }
 
