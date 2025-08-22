@@ -147,6 +147,58 @@ export default function PhotoEditor() {
     if (textRemovalMode) formData.append("text_removal_mode", textRemovalMode)
     if (hdBackground) formData.append("hd_background", hdBackground)
 
+    // DEBUG LOGGING - Before API call
+    console.log("=== IMAGE PROCESSING DEBUG ===")
+    console.log("Current state before API call:", {
+      removeBackground,
+      backgroundColor,
+      backgroundPrompt,
+      width,
+      height,
+      enableRelighting,
+      enableExpand,
+      padding,
+      shadowMode,
+      textRemovalMode,
+      hdBackground,
+      hasLassoSelection: Boolean(selectedArea && showLassoTool),
+    })
+
+    // Track request history to detect alternating patterns
+    if (typeof window !== "undefined") {
+      if (!window.requestHistory) {
+        // @ts-ignore - Adding custom property to window
+        window.requestHistory = []
+      }
+
+      // @ts-ignore - Using custom property
+      window.requestHistory.push({
+        timestamp: new Date().toISOString(),
+        removeBackground,
+        backgroundColor,
+        backgroundPrompt,
+        width,
+        height,
+        enableRelighting,
+        enableExpand,
+        padding,
+        shadowMode,
+        textRemovalMode,
+        hdBackground,
+        hasLassoSelection: Boolean(selectedArea && showLassoTool),
+      })
+
+      // @ts-ignore - Using custom property
+      console.log("Request history:", window.requestHistory)
+    }
+
+    // Convert FormData to object for debugging
+    const formDataObj: Record<string, any> = {}
+    formData.forEach((value, key) => {
+      formDataObj[key] = value
+    })
+    console.log("FormData being sent:", formDataObj)
+
     // Store requested dimensions for comparison
     setImageStats((prev) => ({
       ...prev,
@@ -160,6 +212,13 @@ export default function PhotoEditor() {
       const response = await fetch("https://photoeditor-backend.onrender.com/process-image", {
         method: "POST",
         body: formData,
+      })
+
+      // DEBUG LOGGING - After receiving response
+      console.log("Response received:", {
+        status: response.status,
+        type: response.headers.get("content-type"),
+        url: response.url,
       })
 
       if (!response.ok) {
