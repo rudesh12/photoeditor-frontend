@@ -323,14 +323,14 @@ export default function PhotoEditor() {
       // Handle multiple commands (new format)
       if (data.commands && Array.isArray(data.commands) && data.commands.length > 0) {
         // Process each command in the array
-        data.commands.forEach((command) => {
+        data.commands.forEach((command: Command) => {
           applyCommand(command)
         })
 
         setAgentResponse(
           '<div class="flex items-center gap-2 text-green-600"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="h-5 w-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span>Multiple actions performed:</span></div><div class="mt-2">' +
-            data.answer +
-            "</div>",
+          data.answer +
+          "</div>",
         )
 
         // Submit the main form to process the image
@@ -344,8 +344,8 @@ export default function PhotoEditor() {
 
         setAgentResponse(
           '<div class="flex items-center gap-2 text-green-600"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" class="h-5 w-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span>Action performed:</span></div><div class="mt-2">' +
-            data.answer +
-            "</div>",
+          data.answer +
+          "</div>",
         )
 
         // Submit the main form to process the image
@@ -357,7 +357,13 @@ export default function PhotoEditor() {
       }
     } catch (err) {
       console.error(err)
-      setAgentResponse(`<div class="text-red-500">Error: ${err instanceof Error ? err.message : "Unknown error"}</div>`)
+      const errorMessage = err instanceof Error ? err.message : "Unknown error"
+      // Check if it's a backend/API error
+      if (errorMessage.includes("Generate API") || errorMessage.includes("status_code: 404")) {
+        setAgentResponse(`<div class="text-red-500">The AI agent is currently unavailable. Please try again later or use the manual controls.</div>`)
+      } else {
+        setAgentResponse(`<div class="text-red-500">Error: ${errorMessage}</div>`)
+      }
     } finally {
       setIsAgentProcessing(false)
     }
@@ -404,8 +410,8 @@ export default function PhotoEditor() {
       case "set_hd_background":
         if (command.value !== undefined) {
           // Ensure the value is properly converted to string, handling boolean values too
-          const hdValue = typeof command.value === 'boolean' 
-            ? command.value.toString() 
+          const hdValue = typeof command.value === 'boolean'
+            ? command.value.toString()
             : command.value.toString();
           setHdBackground(hdValue);
         }
